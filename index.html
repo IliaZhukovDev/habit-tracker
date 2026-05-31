@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Трекер привычек</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 44 44' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='44' height='44' rx='10' fill='%231a1600'/%3E%3Ccircle cx='22' cy='22' r='13' fill='none' stroke='%232a2400' stroke-width='3'/%3E%3Ccircle cx='22' cy='22' r='13' fill='none' stroke='%23f5c518' stroke-width='3' stroke-dasharray='61 21' stroke-linecap='round' transform='rotate(-90 22 22)'/%3E%3Cpolyline points='14,22 19.5,28 30,16' fill='none' stroke='%23f5c518' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Трекер">
   <style>
     :root {
       --bg: #0e0e0e;
@@ -49,14 +53,29 @@
     .tab { display: none; }
     .tab.active { display: block; }
     .nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 480px; background: var(--bg-card);
-      border-top: 1px solid var(--border); display: flex; z-index: 100;
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 100;
     }
     .nav-btn {
-      flex: 1; background: none; border: none; color: var(--text-muted);
-      padding: 10px 4px 8px; cursor: pointer; font-size: 11px;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 4px 8px;
+      cursor: pointer;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
     }
     .nav-btn.active { color: var(--accent); }
     .nav-btn svg { width: 22px; height: 22px; }
@@ -89,13 +108,15 @@
     .add-form { display: flex; gap: 8px; margin-bottom: 16px; }
     .add-form input {
       flex: 1; background: var(--bg-card2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px 14px; color: var(--text); font-size: 15px; outline: none;
+      border-radius: 10px; padding: 12px 14px; color: var(--text);
+      font-size: 15px; outline: none;
     }
     .add-form input::placeholder { color: var(--text-dim); }
     .add-form input:focus { border-color: var(--primary-light); }
     .add-btn {
       background: var(--primary); border: none; border-radius: 10px;
-      padding: 12px 18px; color: var(--text); font-size: 22px; cursor: pointer; line-height: 1;
+      padding: 12px 18px; color: var(--text); font-size: 22px;
+      cursor: pointer; line-height: 1;
     }
     .add-btn:active { background: var(--primary-light); }
     .manage-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
@@ -154,8 +175,9 @@
     .empty { text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
     .habit-formed {
       background: linear-gradient(135deg, #1c1600 0%, #221c00 100%);
-      border: 1px solid var(--primary-light); border-radius: 12px;
-      padding: 14px; margin: 6px 0; display: flex; gap: 12px; align-items: flex-start;
+      border: 1px solid var(--primary-light);
+      border-radius: 12px; padding: 14px; margin: 6px 0;
+      display: flex; gap: 12px; align-items: flex-start;
     }
     .formed-trophy { font-size: 30px; line-height: 1; flex-shrink: 0; margin-top: 2px; }
     .formed-body { flex: 1; min-width: 0; }
@@ -165,12 +187,14 @@
     .formed-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .formed-del-btn {
       background: var(--accent); border: none; border-radius: 8px;
-      color: #0e0e0e; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; line-height: 1;
+      color: #0e0e0e; padding: 8px 12px; font-size: 12px; font-weight: 700;
+      cursor: pointer; line-height: 1;
     }
     .formed-del-btn:active { opacity: 0.85; }
     .formed-keep-btn {
       background: none; border: 1px solid var(--primary); border-radius: 8px;
-      color: var(--text-muted); padding: 8px 12px; font-size: 12px; cursor: pointer; line-height: 1;
+      color: var(--text-muted); padding: 8px 12px; font-size: 12px;
+      cursor: pointer; line-height: 1;
     }
     .formed-keep-btn:active { background: var(--bg-card2); }
     .stat-count { color: var(--text-muted); font-size: 12px; font-weight: 400; }
@@ -182,10 +206,15 @@
   <div class="header-inner">
     <svg class="header-logo-svg" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
       <rect width="44" height="44" rx="10" fill="#1a1600"/>
+      <!-- ring track -->
       <circle cx="22" cy="22" r="13" fill="none" stroke="#2a2400" stroke-width="3"/>
+      <!-- ring progress ~75% (circumference≈81.7, 75%≈61.3) -->
       <circle cx="22" cy="22" r="13" fill="none" stroke="#f5c518" stroke-width="3"
-        stroke-dasharray="61 21" stroke-linecap="round" transform="rotate(-90 22 22)"/>
+        stroke-dasharray="61 21" stroke-linecap="round"
+        transform="rotate(-90 22 22)"/>
+      <!-- dot at end of arc -->
       <circle cx="22" cy="9" r="2.2" fill="#f5c518" transform="rotate(180 22 22)"/>
+      <!-- checkmark -->
       <polyline points="14,22 19.5,28 30,16" fill="none" stroke="#f5c518" stroke-width="2.8"
         stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
@@ -197,6 +226,7 @@
 </div>
 
 <div class="main">
+  <!-- TODAY -->
   <div class="tab active" id="tab-today">
     <div class="chart-card" id="chartCard" style="display:none">
       <div class="chart-header">
@@ -211,6 +241,7 @@
     </div>
   </div>
 
+  <!-- STATS -->
   <div class="tab" id="tab-stats">
     <div class="chips" id="summaryChips"></div>
     <div class="card">
@@ -223,6 +254,7 @@
     </div>
   </div>
 
+  <!-- MANAGE -->
   <div class="tab" id="tab-manage">
     <div class="add-form">
       <input id="newHabitInput" type="text" placeholder="Название привычки…" maxlength="50" />
@@ -260,6 +292,7 @@
 
 <script>
 (function () {
+  // ── Storage ──────────────────────────────────────────────
   const KEY = 'habit_tracker_v1';
   let store = { habits: [] };
 
@@ -268,30 +301,58 @@
   }
 
   (function loadStore() {
-    try { const raw = localStorage.getItem(KEY); if (raw) store = JSON.parse(raw); } catch(e) {}
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) store = JSON.parse(raw);
+    } catch(e) {}
     if (!store || !Array.isArray(store.habits)) store = { habits: [] };
   })();
 
+  // ── Date helpers ─────────────────────────────────────────
   const DAYS = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
   const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 
   function today() { return new Date().toISOString().slice(0, 10); }
-  function dStr(d) { return d.toISOString().slice(0, 10); }
-  function ago(n) { const d = new Date(); d.setDate(d.getDate() - n); return dStr(d); }
-  function daysBetween(a, b) { return Math.floor((new Date(b) - new Date(a + 'T00:00:00')) / 86400000); }
-  function fmtDate(iso) { const d = new Date(iso + 'T00:00:00'); return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
-  function headerStr() { const d = new Date(); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + DAYS[d.getDay()]; }
-  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+  function dStr(d) { return d.toISOString().slice(0, 10); }
+
+  function ago(n) {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return dStr(d);
+  }
+
+  function daysBetween(a, b) {
+    return Math.floor((new Date(b) - new Date(a + 'T00:00:00')) / 86400000);
+  }
+
+  function fmtDate(iso) {
+    const d = new Date(iso + 'T00:00:00');
+    return d.getDate() + ' ' + MONTHS[d.getMonth()];
+  }
+
+  function headerStr() {
+    const d = new Date();
+    return d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + DAYS[d.getDay()];
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Streak ───────────────────────────────────────────────
   function streak(h) {
     if (!h.completions) return 0;
-    let s = 0; const d = new Date();
+    let s = 0;
+    const d = new Date();
     if (!h.completions[dStr(d)]) d.setDate(d.getDate() - 1);
     while (h.completions[dStr(d)]) { s++; d.setDate(d.getDate() - 1); }
     return s;
   }
 
+  // ── Tab switching ─────────────────────────────────────────
   let activeTab = 'today';
+
   function switchTab(name) {
     activeTab = name;
     ['today','stats','manage'].forEach(t => {
@@ -307,23 +368,31 @@
   document.getElementById('nav-stats').addEventListener('click', () => switchTab('stats'));
   document.getElementById('nav-manage').addEventListener('click', () => switchTab('manage'));
 
+  // ── TODAY ─────────────────────────────────────────────────
   function renderToday() {
-    const t = today(); const habits = store.habits;
+    const t = today();
+    const habits = store.habits;
     const list = document.getElementById('habitList');
+
     document.getElementById('headerDate').textContent = headerStr();
+
     if (!habits.length) {
       document.getElementById('chartCard').style.display = 'none';
       list.innerHTML = '<div class="empty">Нет привычек.<br>Добавьте их в разделе «Привычки».</div>';
       return;
     }
+
     document.getElementById('chartCard').style.display = 'block';
     renderWeekChart(habits, t);
+
     list.innerHTML = habits.map(h => {
       const checked = !!(h.completions && h.completions[t]);
       const s = streak(h);
       return '<div class="habit-item' + (checked ? ' done' : '') + '" data-id="' + esc(h.id) + '">' +
         '<div class="checkbox' + (checked ? ' checked' : '') + '">' +
-          '<svg class="chk-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#0e0e0e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 6,11 12,3"/></svg>' +
+          '<svg class="chk-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#0e0e0e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+            '<polyline points="2,7 6,11 12,3"/>' +
+          '</svg>' +
         '</div>' +
         '<span class="habit-name">' + esc(h.name) + '</span>' +
         '<span class="habit-streak">🔥 ' + s + '</span>' +
@@ -334,108 +403,188 @@
   document.getElementById('habitList').addEventListener('click', function(e) {
     const item = e.target.closest('.habit-item');
     if (!item) return;
-    const h = store.habits.find(x => x.id === item.dataset.id);
-    if (!h) return;
+    const id = item.dataset.id;
     const t = today();
+    const h = store.habits.find(x => x.id === id);
+    if (!h) return;
     if (!h.completions) h.completions = {};
     if (h.completions[t]) { delete h.completions[t]; } else { h.completions[t] = true; }
-    persist(); renderToday();
+    persist();
+    renderToday();
   });
 
+  // ── WEEK CHART ───────────────────────────────────────────
   function renderWeekChart(habits, todayStr) {
-    const W = 320, H = 90, pL = 6, pR = 6, pT = 18, pB = 22;
-    const cW = W - pL - pR, cH = H - pT - pB;
+    const W = 320, H = 90;
+    const pL = 6, pR = 6, pT = 18, pB = 22;
+    const cW = W - pL - pR;
+    const cH = H - pT - pB;
+
     const pts = [];
     for (let i = 6; i >= 0; i--) {
       const d = ago(i);
       const active = habits.filter(h => new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59'));
       const total = active.length;
       const done = active.filter(h => h.completions && h.completions[d]).length;
-      pts.push({ pct: total ? Math.round(done / total * 100) : 0, label: DAYS[new Date(d + 'T00:00:00').getDay()], isToday: d === todayStr });
+      const pct = total ? Math.round(done / total * 100) : 0;
+      pts.push({ d, pct, label: DAYS[new Date(d + 'T00:00:00').getDay()], isToday: d === todayStr });
     }
+
     const toX = i => pL + (i / 6) * cW;
     const toY = p => pT + cH - (p / 100) * cH;
+
+    // smooth curve (catmull-rom → bezier)
     function smoothD(coords) {
       let s = 'M ' + coords[0][0] + ' ' + coords[0][1];
       for (let i = 0; i < coords.length - 1; i++) {
-        const p0 = coords[Math.max(0,i-1)], p1 = coords[i], p2 = coords[i+1], p3 = coords[Math.min(coords.length-1,i+2)];
+        const p0 = coords[Math.max(0, i - 1)];
+        const p1 = coords[i];
+        const p2 = coords[i + 1];
+        const p3 = coords[Math.min(coords.length - 1, i + 2)];
         const t = 0.25;
-        s += ' C ' + (p1[0]+(p2[0]-p0[0])*t).toFixed(1) + ' ' + (p1[1]+(p2[1]-p0[1])*t).toFixed(1) + ' ' +
-             (p2[0]-(p3[0]-p1[0])*t).toFixed(1) + ' ' + (p2[1]-(p3[1]-p1[1])*t).toFixed(1) + ' ' +
-             p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+        const cp1x = p1[0] + (p2[0] - p0[0]) * t;
+        const cp1y = p1[1] + (p2[1] - p0[1]) * t;
+        const cp2x = p2[0] - (p3[0] - p1[0]) * t;
+        const cp2y = p2[1] - (p3[1] - p1[1]) * t;
+        s += ' C ' + cp1x.toFixed(1) + ' ' + cp1y.toFixed(1) + ' ' + cp2x.toFixed(1) + ' ' + cp2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
       }
       return s;
     }
+
     const coords = pts.map((p, i) => [toX(i), toY(p.pct)]);
     const linePath = smoothD(coords);
-    const areaPath = linePath + ' L ' + coords[6][0] + ' ' + (pT+cH) + ' L ' + coords[0][0] + ' ' + (pT+cH) + ' Z';
+    const first = coords[0], last = coords[coords.length - 1];
+    const areaPath = linePath + ' L ' + last[0] + ' ' + (pT + cH) + ' L ' + first[0] + ' ' + (pT + cH) + ' Z';
+
     let dots = '', labels = '';
     pts.forEach((p, i) => {
-      const x = toX(i).toFixed(1), y = toY(p.pct).toFixed(1);
+      const x = toX(i).toFixed(1);
+      const y = toY(p.pct).toFixed(1);
       if (p.isToday) {
-        dots += '<circle cx="'+x+'" cy="'+y+'" r="5" fill="#f5c518" stroke="#161616" stroke-width="2"/>';
-        if (p.pct > 0) dots += '<text x="'+x+'" y="'+(toY(p.pct)-9).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#f5c518">'+p.pct+'%</text>';
-        labels += '<text x="'+x+'" y="'+(H-3)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#f5c518">'+p.label+'</text>';
+        dots += '<circle cx="' + x + '" cy="' + y + '" r="5" fill="#f5c518" stroke="#161616" stroke-width="2"/>';
+        if (p.pct > 0) {
+          dots += '<text x="' + x + '" y="' + (toY(p.pct) - 9).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#f5c518">' + p.pct + '%</text>';
+        }
+        labels += '<text x="' + x + '" y="' + (H - 3) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#f5c518">' + p.label + '</text>';
       } else {
-        dots += '<circle cx="'+x+'" cy="'+y+'" r="3" fill="#f5c518" opacity="0.5"/>';
-        labels += '<text x="'+x+'" y="'+(H-3)+'" text-anchor="middle" font-size="10" fill="#8a7a50">'+p.label+'</text>';
+        dots += '<circle cx="' + x + '" cy="' + y + '" r="3" fill="#f5c518" opacity="0.5"/>';
+        labels += '<text x="' + x + '" y="' + (H - 3) + '" text-anchor="middle" font-size="10" fill="#8a7a50">' + p.label + '</text>';
       }
     });
-    document.getElementById('chartTodayVal').textContent = habits.filter(h => h.completions && h.completions[todayStr]).length + ' / ' + habits.length + ' сегодня';
+
+    const todayPt = pts[6];
+    document.getElementById('chartTodayVal').textContent =
+      habits.filter(h => h.completions && h.completions[todayStr]).length + ' / ' + habits.length + ' сегодня';
+
     document.getElementById('chartSvgWrap').innerHTML =
-      '<svg class="chart-svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">' +
-      '<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5c518" stop-opacity="0.18"/><stop offset="100%" stop-color="#f5c518" stop-opacity="0"/></linearGradient></defs>' +
-      '<path d="'+areaPath+'" fill="url(#cg)"/><path d="'+linePath+'" fill="none" stroke="#f5c518" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg>';
+      '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#f5c518" stop-opacity="0.18"/>' +
+          '<stop offset="100%" stop-color="#f5c518" stop-opacity="0"/>' +
+        '</linearGradient></defs>' +
+        '<path d="' + areaPath + '" fill="url(#cg)"/>' +
+        '<path d="' + linePath + '" fill="none" stroke="#f5c518" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        dots + labels +
+      '</svg>';
   }
 
+  // ── STATS ─────────────────────────────────────────────────
   function renderStats() {
-    const habits = store.habits; const t = today();
+    const habits = store.habits;
+    const t = today();
+
     const doneToday = habits.filter(h => h.completions && h.completions[t]).length;
     const bestStreak = habits.reduce((mx, h) => Math.max(mx, streak(h)), 0);
+
     let w7done = 0, w7total = 0;
     for (let i = 0; i < 7; i++) {
       const d = ago(i);
       habits.forEach(h => {
-        if (new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59')) { w7total++; if (h.completions && h.completions[d]) w7done++; }
+        if (new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59')) {
+          w7total++;
+          if (h.completions && h.completions[d]) w7done++;
+        }
       });
     }
     const w7pct = w7total ? Math.round(w7done / w7total * 100) : 0;
-    document.getElementById('summaryChips').innerHTML = chip(habits.length,'Привычек') + chip(doneToday+'/'+habits.length,'Сегодня') + chip(w7pct+'%','7 дней') + chip(bestStreak,'Рекорд');
-    const todayStr = today(); let wHtml = '';
+
+    document.getElementById('summaryChips').innerHTML =
+      chip(habits.length, 'Привычек') +
+      chip(doneToday + '/' + habits.length, 'Сегодня') +
+      chip(w7pct + '%', '7 дней') +
+      chip(bestStreak, 'Рекорд');
+
+    // week grid
+    const todayStr = today();
+    let wHtml = '';
     for (let i = 6; i >= 0; i--) {
-      const d = ago(i); const dt = new Date(d + 'T00:00:00');
+      const d = ago(i);
+      const dt = new Date(d + 'T00:00:00');
       const active = habits.filter(h => new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59'));
-      const ttl = active.length; const dn = active.filter(h => h.completions && h.completions[d]).length;
+      const ttl = active.length;
+      const dn = active.filter(h => h.completions && h.completions[d]).length;
       const pct = ttl ? dn / ttl : 0;
       const cls = ttl === 0 ? 'empty' : pct === 1 ? 'full' : pct > 0 ? 'partial' : 'empty';
-      wHtml += '<div class="week-day"><div class="week-label">'+DAYS[dt.getDay()]+'</div><div class="week-dot '+cls+(d===todayStr?' today':'')+'">'+( ttl ? Math.round(pct*100) : '–')+'</div></div>';
+      const isToday = d === todayStr;
+      wHtml += '<div class="week-day">' +
+        '<div class="week-label">' + DAYS[dt.getDay()] + '</div>' +
+        '<div class="week-dot ' + cls + (isToday ? ' today' : '') + '">' +
+          (ttl ? Math.round(pct * 100) : '–') +
+        '</div></div>';
     }
     document.getElementById('weekGrid').innerHTML = wHtml;
-    if (!habits.length) { document.getElementById('habitStats').innerHTML = '<div class="empty">Нет привычек</div>'; return; }
+
+    // per-habit
+    if (!habits.length) {
+      document.getElementById('habitStats').innerHTML = '<div class="empty">Нет привычек</div>';
+      return;
+    }
+
     document.getElementById('habitStats').innerHTML = habits.map(h => {
-      let d30 = 0, t30 = 0, dotHtml = '';
+      let d30 = 0, t30 = 0;
+      let dotHtml = '';
       for (let i = 13; i >= 0; i--) {
         const d = ago(i);
         if (new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59')) {
-          dotHtml += '<div class="sdot ' + (!!(h.completions && h.completions[d]) ? 'on' : 'off') + '"></div>';
-        } else { dotHtml += '<div class="sdot" style="opacity:0"></div>'; }
+          const on = !!(h.completions && h.completions[d]);
+          dotHtml += '<div class="sdot ' + (on ? 'on' : 'off') + '"></div>';
+        } else {
+          dotHtml += '<div class="sdot" style="opacity:0"></div>';
+        }
       }
       for (let i = 0; i < 30; i++) {
         const d = ago(i);
-        if (new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59')) { t30++; if (h.completions && h.completions[d]) d30++; }
+        if (new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59')) {
+          t30++;
+          if (h.completions && h.completions[d]) d30++;
+        }
       }
       const pct = t30 ? Math.round(d30 / t30 * 100) : 0;
-      if (t30 >= 30 && d30 >= 30 && !h.dismissedFormed) {
-        return '<div class="habit-formed"><div class="formed-trophy">🏆</div><div class="formed-body">' +
-          '<div class="formed-name">'+esc(h.name)+'</div><div class="formed-count">30 из 30 дней · 100%</div>' +
-          '<div class="formed-text">Поздравляем! Вы выполняли эту привычку все 30 дней подряд — она стала частью вашей жизни. Пришло время взять новую цель!</div>' +
-          '<div class="formed-actions"><button class="formed-del-btn" data-id="'+esc(h.id)+'">Удалить и добавить новую</button><button class="formed-keep-btn" data-id="'+esc(h.id)+'">Продолжать</button></div>' +
-          '</div></div>';
+      const formed = t30 >= 30 && d30 >= 30 && !h.dismissedFormed;
+
+      if (formed) {
+        return '<div class="habit-formed">' +
+          '<div class="formed-trophy">🏆</div>' +
+          '<div class="formed-body">' +
+            '<div class="formed-name">' + esc(h.name) + '</div>' +
+            '<div class="formed-count">30 из 30 дней · 100%</div>' +
+            '<div class="formed-text">Поздравляем! Вы выполняли эту привычку все 30 дней подряд — она стала частью вашей жизни. Пришло время взять новую цель!</div>' +
+            '<div class="formed-actions">' +
+              '<button class="formed-del-btn" data-id="' + esc(h.id) + '">Удалить и добавить новую</button>' +
+              '<button class="formed-keep-btn" data-id="' + esc(h.id) + '">Продолжать</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
       }
-      return '<div class="habit-stat-row"><div class="habit-stat-header"><span class="habit-stat-name">'+esc(h.name)+'</span>' +
-        '<span class="habit-stat-pct">'+d30+'/'+t30+' <span class="stat-count">дн.</span> · '+pct+'%</span></div>' +
-        '<div class="mini-bar"><div class="mini-fill" style="width:'+pct+'%"></div></div>' +
-        '<div class="streak-dots">'+dotHtml+'</div></div>';
+
+      return '<div class="habit-stat-row">' +
+        '<div class="habit-stat-header">' +
+          '<span class="habit-stat-name">' + esc(h.name) + '</span>' +
+          '<span class="habit-stat-pct">' + d30 + '/' + t30 + ' <span class="stat-count">дн.</span> · ' + pct + '%</span>' +
+        '</div>' +
+        '<div class="mini-bar"><div class="mini-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="streak-dots">' + dotHtml + '</div>' +
+      '</div>';
     }).join('');
   }
 
@@ -444,76 +593,178 @@
     if (delBtn) {
       if (!confirm('Удалить привычку «' + (store.habits.find(h => h.id === delBtn.dataset.id) || {}).name + '»?')) return;
       store.habits = store.habits.filter(h => h.id !== delBtn.dataset.id);
-      persist(); renderStats(); switchTab('manage');
-      setTimeout(() => document.getElementById('newHabitInput').focus(), 100); return;
+      persist();
+      renderStats();
+      switchTab('manage');
+      setTimeout(() => document.getElementById('newHabitInput').focus(), 100);
+      return;
     }
     const keepBtn = e.target.closest('.formed-keep-btn');
-    if (keepBtn) { const h = store.habits.find(x => x.id === keepBtn.dataset.id); if (h) { h.dismissedFormed = true; persist(); renderStats(); } }
+    if (keepBtn) {
+      const h = store.habits.find(x => x.id === keepBtn.dataset.id);
+      if (h) { h.dismissedFormed = true; persist(); renderStats(); }
+    }
   });
 
-  function chip(val, label) { return '<div class="chip"><div class="chip-value">'+val+'</div><div class="chip-label">'+label+'</div></div>'; }
+  function chip(val, label) {
+    return '<div class="chip"><div class="chip-value">' + val + '</div><div class="chip-label">' + label + '</div></div>';
+  }
 
+  // ── MANAGE ────────────────────────────────────────────────
   function renderManage() {
-    const list = document.getElementById('manageList'); const habits = store.habits;
-    if (!habits.length) { list.innerHTML = '<div class="empty">Добавьте первую привычку выше.</div>'; return; }
+    const list = document.getElementById('manageList');
+    const habits = store.habits;
+
+    if (!habits.length) {
+      list.innerHTML = '<div class="empty">Добавьте первую привычку выше.</div>';
+      return;
+    }
+
     const t = today();
     list.innerHTML = habits.map(h => {
       const days = daysBetween(h.createdAt.slice(0,10), t);
-      return '<div class="manage-item" data-id="'+esc(h.id)+'">' +
-        '<div class="manage-row"><div class="manage-info">' +
-          '<div class="manage-name">'+esc(h.name)+(days>=30?'<span class="badge-month">1+ мес</span>':'')+'</div>' +
-          '<div class="manage-meta">Добавлена '+fmtDate(h.createdAt.slice(0,10))+' · '+days+' дн.</div>' +
+      const isMonth = days >= 30;
+      return '<div class="manage-item" data-id="' + esc(h.id) + '">' +
+        '<div class="manage-row">' +
+          '<div class="manage-info">' +
+            '<div class="manage-name">' + esc(h.name) +
+              (isMonth ? '<span class="badge-month">1+ мес</span>' : '') +
+            '</div>' +
+            '<div class="manage-meta">Добавлена ' + fmtDate(h.createdAt.slice(0,10)) + ' · ' + days + ' дн.</div>' +
+          '</div>' +
+          '<button class="icon-btn edit-btn" data-id="' + esc(h.id) + '" title="Редактировать">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>' +
+              '<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>' +
+            '</svg>' +
+          '</button>' +
+          '<button class="icon-btn danger delete-btn" data-id="' + esc(h.id) + '" title="Удалить">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<polyline points="3 6 5 6 21 6"/>' +
+              '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>' +
+              '<path d="M10 11v6"/><path d="M14 11v6"/>' +
+              '<path d="M9 6V4h6v2"/>' +
+            '</svg>' +
+          '</button>' +
         '</div>' +
-        '<button class="icon-btn edit-btn" data-id="'+esc(h.id)+'">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' +
-        '</button>' +
-        '<button class="icon-btn danger delete-btn" data-id="'+esc(h.id)+'">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>' +
-        '</button></div></div>';
+      '</div>';
     }).join('');
   }
 
   function showEditForm(id) {
-    const item = document.querySelector('.manage-item[data-id="'+id+'"]');
+    const item = document.querySelector('.manage-item[data-id="' + id + '"]');
     if (!item || item.querySelector('.edit-form')) return;
     const h = store.habits.find(x => x.id === id);
     if (!h) return;
+
     const form = document.createElement('div');
     form.className = 'edit-form';
-    form.innerHTML = '<input class="edit-input" type="text" maxlength="50" value="'+esc(h.name)+'" /><button class="edit-save">Сохранить</button><button class="edit-cancel">✕</button>';
+    form.innerHTML =
+      '<input class="edit-input" type="text" maxlength="50" value="' + esc(h.name) + '" />' +
+      '<button class="edit-save">Сохранить</button>' +
+      '<button class="edit-cancel">✕</button>';
     item.appendChild(form);
+
     const input = form.querySelector('.edit-input');
-    input.focus(); input.select();
+    input.focus();
+    input.select();
+
     function saveEdit() {
-      const val = input.value.trim(); if (!val) return;
-      if (val.toLowerCase() !== h.name.toLowerCase() && store.habits.find(x => x.id !== id && x.name.toLowerCase() === val.toLowerCase())) { alert('Привычка с таким названием уже есть.'); return; }
-      h.name = val; persist(); renderManage();
+      const val = input.value.trim();
+      if (!val) return;
+      if (val.toLowerCase() !== h.name.toLowerCase() &&
+          store.habits.find(x => x.id !== id && x.name.toLowerCase() === val.toLowerCase())) {
+        alert('Привычка с таким названием уже есть.');
+        return;
+      }
+      h.name = val;
+      persist();
+      renderManage();
     }
+
     form.querySelector('.edit-save').addEventListener('click', saveEdit);
     form.querySelector('.edit-cancel').addEventListener('click', renderManage);
-    input.addEventListener('keydown', function(e) { if (e.key==='Enter') saveEdit(); if (e.key==='Escape') renderManage(); });
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') saveEdit();
+      if (e.key === 'Escape') renderManage();
+    });
   }
 
   document.getElementById('manageList').addEventListener('click', function(e) {
     const delBtn = e.target.closest('.delete-btn');
-    if (delBtn) { if (!confirm('Удалить привычку? Это действие нельзя отменить.')) return; store.habits = store.habits.filter(h => h.id !== delBtn.dataset.id); persist(); renderManage(); return; }
+    if (delBtn) {
+      if (!confirm('Удалить привычку? Это действие нельзя отменить.')) return;
+      store.habits = store.habits.filter(h => h.id !== delBtn.dataset.id);
+      persist();
+      renderManage();
+      return;
+    }
     const editBtn = e.target.closest('.edit-btn');
-    if (editBtn) showEditForm(editBtn.dataset.id);
+    if (editBtn) {
+      showEditForm(editBtn.dataset.id);
+    }
   });
 
+  // ── ADD HABIT ─────────────────────────────────────────────
   function addHabit() {
-    const input = document.getElementById('newHabitInput'); const name = input.value.trim();
+    const input = document.getElementById('newHabitInput');
+    const name = input.value.trim();
     if (!name) { input.focus(); return; }
-    if (store.habits.find(h => h.name.toLowerCase() === name.toLowerCase())) { alert('Привычка с таким названием уже есть.'); return; }
-    store.habits.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), name, createdAt: new Date().toISOString(), completions: {} });
-    persist(); input.value = ''; renderManage();
+    if (store.habits.find(h => h.name.toLowerCase() === name.toLowerCase())) {
+      alert('Привычка с таким названием уже есть.');
+      return;
+    }
+    store.habits.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: name,
+      createdAt: new Date().toISOString(),
+      completions: {}
+    });
+    persist();
+    input.value = '';
+    renderManage();
   }
 
   document.getElementById('addHabitBtn').addEventListener('click', addHabit);
-  document.getElementById('newHabitInput').addEventListener('keydown', function(e) { if (e.key==='Enter') addHabit(); });
+  document.getElementById('newHabitInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addHabit();
+  });
 
+  // ── INIT ──────────────────────────────────────────────────
   document.getElementById('headerDate').textContent = headerStr();
   renderToday();
+
+  // Generate apple-touch-icon via Canvas for iOS home screen
+  (function generateTouchIcon() {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 180; c.height = 180;
+      const ctx = c.getContext('2d');
+      // rounded rect background
+      ctx.fillStyle = '#1a1600';
+      ctx.beginPath();
+      const r = 36;
+      ctx.moveTo(r,0); ctx.lineTo(180-r,0); ctx.arcTo(180,0,180,r,r);
+      ctx.lineTo(180,180-r); ctx.arcTo(180,180,180-r,180,r);
+      ctx.lineTo(r,180); ctx.arcTo(0,180,0,180-r,r);
+      ctx.lineTo(0,r); ctx.arcTo(0,0,r,0,r);
+      ctx.closePath(); ctx.fill();
+      // ring track
+      ctx.strokeStyle = '#2a2400'; ctx.lineWidth = 13; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(90,90,52,0,Math.PI*2); ctx.stroke();
+      // ring progress ~75%
+      ctx.strokeStyle = '#f5c518'; ctx.lineWidth = 13;
+      ctx.beginPath(); ctx.arc(90,90,52,-Math.PI/2, -Math.PI/2 + Math.PI*1.5); ctx.stroke();
+      // dot at arc end
+      ctx.fillStyle = '#f5c518';
+      ctx.beginPath(); ctx.arc(90,38,7,0,Math.PI*2); ctx.fill();
+      // checkmark
+      ctx.strokeStyle = '#f5c518'; ctx.lineWidth = 12;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(57,90); ctx.lineTo(79,113); ctx.lineTo(123,67); ctx.stroke();
+      document.getElementById('apple-touch-icon').href = c.toDataURL('image/png');
+    } catch(e) {}
+  })();
 })();
 </script>
 </body>
