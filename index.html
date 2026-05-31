@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Трекер привычек</title>
+  <style>
+    :root {
+      --bg: #0e0e0e;
+      --bg-card: #161616;
+      --bg-card2: #1e1e1e;
+      --primary: #b8900a;
+      --primary-light: #d4a812;
+      --accent: #f5c518;
+      --accent-dim: #7a5e08;
+      --text: #f0e6c8;
+      --text-muted: #8a7a50;
+      --text-dim: #4a3f28;
+      --border: #2a2418;
+      --danger: #6b2424;
+      --danger-light: #c04444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header h1 { font-size: 20px; font-weight: 700; color: var(--accent); }
+    .header .date { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .main { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: 84px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 100;
+    }
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 4px 8px;
+      cursor: pointer;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn svg { width: 22px; height: 22px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .card-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 12px; }
+    .chart-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px 10px; margin-bottom: 12px; }
+    .chart-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .chart-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); }
+    .chart-today-val { font-size: 13px; font-weight: 700; color: var(--accent); }
+    .chart-svg { width: 100%; display: block; overflow: visible; }
+    .habit-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      cursor: pointer; user-select: none;
+    }
+    .habit-item:last-child { border-bottom: none; }
+    .habit-item:active { opacity: 0.7; }
+    .checkbox {
+      width: 26px; height: 26px; border-radius: 8px;
+      border: 2px solid var(--text-dim); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; pointer-events: none;
+    }
+    .checkbox.checked { background: var(--accent); border-color: var(--accent); }
+    .chk-icon { display: none; }
+    .checkbox.checked .chk-icon { display: block; }
+    .habit-name { font-size: 16px; font-weight: 500; flex: 1; }
+    .habit-item.done .habit-name { color: var(--text-muted); text-decoration: line-through; }
+    .habit-streak { font-size: 12px; color: var(--text-muted); }
+    .add-form { display: flex; gap: 8px; margin-bottom: 16px; }
+    .add-form input {
+      flex: 1; background: var(--bg-card2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; color: var(--text);
+      font-size: 15px; outline: none;
+    }
+    .add-form input::placeholder { color: var(--text-dim); }
+    .add-form input:focus { border-color: var(--primary-light); }
+    .add-btn {
+      background: var(--primary); border: none; border-radius: 10px;
+      padding: 12px 18px; color: var(--text); font-size: 22px;
+      cursor: pointer; line-height: 1;
+    }
+    .add-btn:active { background: var(--primary-light); }
+    .manage-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .manage-item:last-child { border-bottom: none; }
+    .manage-row { display: flex; align-items: center; gap: 10px; }
+    .manage-info { flex: 1; min-width: 0; }
+    .manage-name { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .manage-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .badge-month { font-size: 10px; background: var(--accent-dim); color: var(--accent); padding: 2px 7px; border-radius: 20px; font-weight: 600; margin-left: 6px; }
+    .icon-btn {
+      background: none; border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text-muted); width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.15s;
+    }
+    .icon-btn:active { background: var(--bg-card2); }
+    .icon-btn.danger { border-color: var(--danger); color: var(--danger-light); }
+    .icon-btn.danger:active { background: var(--danger); }
+    .icon-btn svg { width: 16px; height: 16px; pointer-events: none; }
+    .edit-form { display: flex; gap: 6px; margin-top: 8px; }
+    .edit-input {
+      flex: 1; background: var(--bg-card2); border: 1px solid var(--primary-light);
+      border-radius: 8px; padding: 8px 12px; color: var(--text); font-size: 14px; outline: none;
+    }
+    .edit-save {
+      background: var(--primary); border: none; border-radius: 8px;
+      color: var(--text); padding: 8px 12px; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .edit-cancel {
+      background: none; border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text-muted); padding: 8px 10px; font-size: 13px; cursor: pointer;
+    }
+    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
+    .week-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .week-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+    .week-dot { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+    .week-dot.full { background: var(--accent); color: #0e0e0e; }
+    .week-dot.partial { background: var(--accent-dim); color: var(--text); }
+    .week-dot.empty { background: var(--border); color: var(--text-dim); }
+    .week-dot.today { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .habit-stat-row { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .habit-stat-row:last-child { border-bottom: none; }
+    .habit-stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .habit-stat-name { font-size: 14px; font-weight: 500; }
+    .habit-stat-pct { font-size: 13px; color: var(--accent); font-weight: 600; }
+    .mini-bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .mini-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+    .streak-dots { display: flex; gap: 3px; margin-top: 5px; }
+    .sdot { width: 10px; height: 10px; border-radius: 3px; }
+    .sdot.on { background: var(--accent); }
+    .sdot.off { background: var(--border); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .chip { background: var(--bg-card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; flex: 1; min-width: 80px; text-align: center; }
+    .chip-value { font-size: 22px; font-weight: 700; color: var(--accent); }
+    .chip-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .empty { text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+    .habit-formed {
+      background: linear-gradient(135deg, #1c1600 0%, #221c00 100%);
+      border: 1px solid var(--primary-light);
+      border-radius: 12px; padding: 14px; margin: 6px 0;
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .formed-trophy { font-size: 30px; line-height: 1; flex-shrink: 0; margin-top: 2px; }
+    .formed-body { flex: 1; min-width: 0; }
+    .formed-name { font-size: 15px; font-weight: 700; color: var(--accent); margin-bottom: 5px; }
+    .formed-count { font-size: 12px; color: var(--primary-light); font-weight: 600; margin-bottom: 6px; }
+    .formed-text { font-size: 13px; color: #b09030; line-height: 1.45; margin-bottom: 10px; }
+    .formed-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .formed-del-btn {
+      background: var(--accent); border: none; border-radius: 8px;
+      color: #0e0e0e; padding: 8px 12px; font-size: 12px; font-weight: 700;
+      cursor: pointer; line-height: 1;
+    }
+    .formed-del-btn:active { opacity: 0.85; }
+    .formed-keep-btn {
+      background: none; border: 1px solid var(--primary); border-radius: 8px;
+      color: var(--text-muted); padding: 8px 12px; font-size: 12px;
+      cursor: pointer; line-height: 1;
+    }
+    .formed-keep-btn:active { background: var(--bg-card2); }
+    .stat-count { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Трекер привычек</h1>
+  <div class="date" id="headerDate"></div>
+</div>
+
+<div class="main">
+  <!-- TODAY -->
+  <div class="tab active" id="tab-today">
+    <div class="chart-card" id="chartCard" style="display:none">
+      <div class="chart-header">
+        <span class="chart-title">7 дней</span>
+        <span class="chart-today-val" id="chartTodayVal"></span>
+      </div>
+      <div id="chartSvgWrap"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Сегодня</div>
+      <div id="habitList"></div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="tab" id="tab-stats">
+    <div class="chips" id="summaryChips"></div>
+    <div class="card">
+      <div class="card-title">Последние 7 дней</div>
+      <div class="week-grid" id="weekGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Формирование привычки за 30 дней</div>
+      <div id="habitStats"></div>
+    </div>
+  </div>
+
+  <!-- MANAGE -->
+  <div class="tab" id="tab-manage">
+    <div class="add-form">
+      <input id="newHabitInput" type="text" placeholder="Название привычки…" maxlength="50" />
+      <button class="add-btn" id="addHabitBtn">+</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Мои привычки</div>
+      <div id="manageList"></div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" id="nav-today">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2"/>
+      <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+    Сегодня
+  </button>
+  <button class="nav-btn" id="nav-stats">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+    </svg>
+    Статистика
+  </button>
+  <button class="nav-btn" id="nav-manage">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+      <circle cx="3" cy="6" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="3" cy="18" r="1" fill="currentColor"/>
+    </svg>
+    Привычки
+  </button>
+</nav>
+
+<script>
+(function () {
+  // ── Storage ──────────────────────────────────────────────
+  const KEY = 'habit_tracker_v1';
+  let store = { habits: [] };
+
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e) {}
+  }
+
+  (function loadStore() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) store = JSON.parse(raw);
+    } catch(e) {}
+    if (!store || !Array.isArray(store.habits)) store = { habits: [] };
+  })();
+
+  // ── Date helpers ─────────────────────────────────────────
+  const DAYS = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+  const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+  function today() { return new Date().toISOString().slice(0, 10); }
+
+  function dStr(d) { return d.toISOString().slice(0, 10); }
+
+  function ago(n) {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return dStr(d);
+  }
+
+  function daysBetween(a, b) {
+    return Math.floor((new Date(b) - new Date(a + 'T00:00:00')) / 86400000);
+  }
+
+  function fmtDate(iso) {
+    const d = new Date(iso + 'T00:00:00');
+    return d.getDate() + ' ' + MONTHS[d.getMonth()];
+  }
+
+  function headerStr() {
+    const d = new Date();
+    return d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + DAYS[d.getDay()];
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Streak ───────────────────────────────────────────────
+  function streak(h) {
+    if (!h.completions) return 0;
+    let s = 0;
+    const d = new Date();
+    if (!h.completions[dStr(d)]) d.setDate(d.getDate() - 1);
+    while (h.completions[dStr(d)]) { s++; d.setDate(d.getDate() - 1); }
+    return s;
+  }
+
+  // ── Tab switching ─────────────────────────────────────────
+  let activeTab = 'today';
+
+  function switchTab(name) {
+    activeTab = name;
+    ['today','stats','manage'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('active', t === name);
+      document.getElementById('nav-' + t).classList.toggle('active', t === name);
+    });
+    if (name === 'today') renderToday();
+    if (name === 'stats') renderStats();
+    if (name === 'manage') renderManage();
+  }
+
+  document.getElementById('nav-today').addEventListener('click', () => switchTab('today'));
+  document.getElementById('nav-stats').addEventListener('click', () => switchTab('stats'));
+  document.getElementById('nav-manage').addEventListener('click', () => switchTab('manage'));
+
+  // ── TODAY ─────────────────────────────────────────────────
+  function renderToday() {
+    const t = today();
+    const habits = store.habits;
+    const list = document.getElementById('habitList');
+
+    document.getElementById('headerDate').textContent = headerStr();
+
+    if (!habits.length) {
+      document.getElementById('chartCard').style.display = 'none';
+      list.innerHTML = '<div class="empty">Нет привычек.<br>Добавьте их в разделе «Привычки».</div>';
+      return;
+    }
+
+    document.getElementById('chartCard').style.display = 'block';
+    renderWeekChart(habits, t);
+
+    list.innerHTML = habits.map(h => {
+      const checked = !!(h.completions && h.completions[t]);
+      const s = streak(h);
+      return '<div class="habit-item' + (checked ? ' done' : '') + '" data-id="' + esc(h.id) + '">' +
+        '<div class="checkbox' + (checked ? ' checked' : '') + '">' +
+          '<svg class="chk-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#0e0e0e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+            '<polyline points="2,7 6,11 12,3"/>' +
+          '</svg>' +
+        '</div>' +
+        '<span class="habit-name">' + esc(h.name) + '</span>' +
+        '<span class="habit-streak">🔥 ' + s + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  document.getElementById('habitList').addEventListener('click', function(e) {
+    const item = e.target.closest('.habit-item');
+    if (!item) return;
+    const id = item.dataset.id;
+    const t = today();
+    const h = store.habits.find(x => x.id === id);
+    if (!h) return;
+    if (!h.completions) h.completions = {};
+    if (h.completions[t]) { delete h.completions[t]; } else { h.completions[t] = true; }
+    persist();
+    renderToday();
+  });
+
+  // ── WEEK CHART ───────────────────────────────────────────
+  function renderWeekChart(habits, todayStr) {
+    const W = 320, H = 90;
+    const pL = 6, pR = 6, pT = 18, pB = 22;
+    const cW = W - pL - pR;
+    const cH = H - pT - pB;
+
+    const pts = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = ago(i);
+      const active = habits.filter(h => new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59'));
+      const total = active.length;
+      const done = active.filter(h => h.completions && h.completions[d]).length;
+      const pct = total ? Math.round(done / total * 100) : 0;
+      pts.push({ d, pct, label: DAYS[new Date(d + 'T00:00:00').getDay()], isToday: d === todayStr });
+    }
+
+    const toX = i => pL + (i / 6) * cW;
+    const toY = p => pT + cH - (p / 100) * cH;
+
+    // smooth curve (catmull-rom → bezier)
+    function smoothD(coords) {
+      let s = 'M ' + coords[0][0] + ' ' + coords[0][1];
+      for (let i = 0; i < coords.length - 1; i++) {
+        const p0 = coords[Math.max(0, i - 1)];
+        const p1 = coords[i];
+        const p2 = coords[i + 1];
+        const p3 = coords[Math.min(coords.length - 1, i + 2)];
+        const t = 0.25;
+        const cp1x = p1[0] + (p2[0] - p0[0]) * t;
+        const cp1y = p1[1] + (p2[1] - p0[1]) * t;
+        const cp2x = p2[0] - (p3[0] - p1[0]) * t;
+        const cp2y = p2[1] - (p3[1] - p1[1]) * t;
+        s += ' C ' + cp1x.toFixed(1) + ' ' + cp1y.toFixed(1) + ' ' + cp2x.toFixed(1) + ' ' + cp2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+      }
+      return s;
+    }
+
+    const coords = pts.map((p, i) => [toX(i), toY(p.pct)]);
+    const linePath = smoothD(coords);
+    const first = coords[0], last = coords[coords.length - 1];
+    const areaPath = linePath + ' L ' + last[0] + ' ' + (pT + cH) + ' L ' + first[0] + ' ' + (pT + cH) + ' Z';
+
+    let dots = '', labels = '';
+    pts.forEach((p, i) => {
+      const x = toX(i).toFixed(1);
+      const y = toY(p.pct).toFixed(1);
+      if (p.isToday) {
+        dots += '<circle cx="' + x + '" cy="' + y + '" r="5" fill="#f5c518" stroke="#161616" stroke-width="2"/>';
+        if (p.pct > 0) {
+          dots += '<text x="' + x + '" y="' + (toY(p.pct) - 9).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#f5c518">' + p.pct + '%</text>';
+        }
+        labels += '<text x="' + x + '" y="' + (H - 3) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#f5c518">' + p.label + '</text>';
+      } else {
+        dots += '<circle cx="' + x + '" cy="' + y + '" r="3" fill="#f5c518" opacity="0.5"/>';
+        labels += '<text x="' + x + '" y="' + (H - 3) + '" text-anchor="middle" font-size="10" fill="#8a7a50">' + p.label + '</text>';
+      }
+    });
+
+    const todayPt = pts[6];
+    document.getElementById('chartTodayVal').textContent =
+      habits.filter(h => h.completions && h.completions[todayStr]).length + ' / ' + habits.length + ' сегодня';
+
+    document.getElementById('chartSvgWrap').innerHTML =
+      '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#f5c518" stop-opacity="0.18"/>' +
+          '<stop offset="100%" stop-color="#f5c518" stop-opacity="0"/>' +
+        '</linearGradient></defs>' +
+        '<path d="' + areaPath + '" fill="url(#cg)"/>' +
+        '<path d="' + linePath + '" fill="none" stroke="#f5c518" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        dots + labels +
+      '</svg>';
+  }
+
+  // ── STATS ─────────────────────────────────────────────────
+  function renderStats() {
+    const habits = store.habits;
+    const t = today();
+
+    const doneToday = habits.filter(h => h.completions && h.completions[t]).length;
+    const bestStreak = habits.reduce((mx, h) => Math.max(mx, streak(h)), 0);
+
+    let w7done = 0, w7total = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = ago(i);
+      habits.forEach(h => {
+        if (new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59')) {
+          w7total++;
+          if (h.completions && h.completions[d]) w7done++;
+        }
+      });
+    }
+    const w7pct = w7total ? Math.round(w7done / w7total * 100) : 0;
+
+    document.getElementById('summaryChips').innerHTML =
+      chip(habits.length, 'Привычек') +
+      chip(doneToday + '/' + habits.length, 'Сегодня') +
+      chip(w7pct + '%', '7 дней') +
+      chip(bestStreak, 'Рекорд');
+
+    // week grid
+    const todayStr = today();
+    let wHtml = '';
+    for (let i = 6; i >= 0; i--) {
+      const d = ago(i);
+      const dt = new Date(d + 'T00:00:00');
+      const active = habits.filter(h => new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59'));
+      const ttl = active.length;
+      const dn = active.filter(h => h.completions && h.completions[d]).length;
+      const pct = ttl ? dn / ttl : 0;
+      const cls = ttl === 0 ? 'empty' : pct === 1 ? 'full' : pct > 0 ? 'partial' : 'empty';
+      const isToday = d === todayStr;
+      wHtml += '<div class="week-day">' +
+        '<div class="week-label">' + DAYS[dt.getDay()] + '</div>' +
+        '<div class="week-dot ' + cls + (isToday ? ' today' : '') + '">' +
+          (ttl ? Math.round(pct * 100) : '–') +
+        '</div></div>';
+    }
+    document.getElementById('weekGrid').innerHTML = wHtml;
+
+    // per-habit
+    if (!habits.length) {
+      document.getElementById('habitStats').innerHTML = '<div class="empty">Нет привычек</div>';
+      return;
+    }
+
+    document.getElementById('habitStats').innerHTML = habits.map(h => {
+      let d30 = 0, t30 = 0;
+      let dotHtml = '';
+      for (let i = 13; i >= 0; i--) {
+        const d = ago(i);
+        if (new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59')) {
+          const on = !!(h.completions && h.completions[d]);
+          dotHtml += '<div class="sdot ' + (on ? 'on' : 'off') + '"></div>';
+        } else {
+          dotHtml += '<div class="sdot" style="opacity:0"></div>';
+        }
+      }
+      for (let i = 0; i < 30; i++) {
+        const d = ago(i);
+        if (new Date(h.createdAt.slice(0,10)) <= new Date(d + 'T23:59:59')) {
+          t30++;
+          if (h.completions && h.completions[d]) d30++;
+        }
+      }
+      const pct = t30 ? Math.round(d30 / t30 * 100) : 0;
+      const formed = t30 >= 30 && d30 >= 30 && !h.dismissedFormed;
+
+      if (formed) {
+        return '<div class="habit-formed">' +
+          '<div class="formed-trophy">🏆</div>' +
+          '<div class="formed-body">' +
+            '<div class="formed-name">' + esc(h.name) + '</div>' +
+            '<div class="formed-count">30 из 30 дней · 100%</div>' +
+            '<div class="formed-text">Поздравляем! Вы выполняли эту привычку все 30 дней подряд — она стала частью вашей жизни. Пришло время взять новую цель!</div>' +
+            '<div class="formed-actions">' +
+              '<button class="formed-del-btn" data-id="' + esc(h.id) + '">Удалить и добавить новую</button>' +
+              '<button class="formed-keep-btn" data-id="' + esc(h.id) + '">Продолжать</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      return '<div class="habit-stat-row">' +
+        '<div class="habit-stat-header">' +
+          '<span class="habit-stat-name">' + esc(h.name) + '</span>' +
+          '<span class="habit-stat-pct">' + d30 + '/' + t30 + ' <span class="stat-count">дн.</span> · ' + pct + '%</span>' +
+        '</div>' +
+        '<div class="mini-bar"><div class="mini-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="streak-dots">' + dotHtml + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  document.getElementById('habitStats').addEventListener('click', function(e) {
+    const delBtn = e.target.closest('.formed-del-btn');
+    if (delBtn) {
+      if (!confirm('Удалить привычку «' + (store.habits.find(h => h.id === delBtn.dataset.id) || {}).name + '»?')) return;
+      store.habits = store.habits.filter(h => h.id !== delBtn.dataset.id);
+      persist();
+      renderStats();
+      switchTab('manage');
+      setTimeout(() => document.getElementById('newHabitInput').focus(), 100);
+      return;
+    }
+    const keepBtn = e.target.closest('.formed-keep-btn');
+    if (keepBtn) {
+      const h = store.habits.find(x => x.id === keepBtn.dataset.id);
+      if (h) { h.dismissedFormed = true; persist(); renderStats(); }
+    }
+  });
+
+  function chip(val, label) {
+    return '<div class="chip"><div class="chip-value">' + val + '</div><div class="chip-label">' + label + '</div></div>';
+  }
+
+  // ── MANAGE ────────────────────────────────────────────────
+  function renderManage() {
+    const list = document.getElementById('manageList');
+    const habits = store.habits;
+
+    if (!habits.length) {
+      list.innerHTML = '<div class="empty">Добавьте первую привычку выше.</div>';
+      return;
+    }
+
+    const t = today();
+    list.innerHTML = habits.map(h => {
+      const days = daysBetween(h.createdAt.slice(0,10), t);
+      const isMonth = days >= 30;
+      return '<div class="manage-item" data-id="' + esc(h.id) + '">' +
+        '<div class="manage-row">' +
+          '<div class="manage-info">' +
+            '<div class="manage-name">' + esc(h.name) +
+              (isMonth ? '<span class="badge-month">1+ мес</span>' : '') +
+            '</div>' +
+            '<div class="manage-meta">Добавлена ' + fmtDate(h.createdAt.slice(0,10)) + ' · ' + days + ' дн.</div>' +
+          '</div>' +
+          '<button class="icon-btn edit-btn" data-id="' + esc(h.id) + '" title="Редактировать">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>' +
+              '<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>' +
+            '</svg>' +
+          '</button>' +
+          '<button class="icon-btn danger delete-btn" data-id="' + esc(h.id) + '" title="Удалить">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<polyline points="3 6 5 6 21 6"/>' +
+              '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>' +
+              '<path d="M10 11v6"/><path d="M14 11v6"/>' +
+              '<path d="M9 6V4h6v2"/>' +
+            '</svg>' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function showEditForm(id) {
+    const item = document.querySelector('.manage-item[data-id="' + id + '"]');
+    if (!item || item.querySelector('.edit-form')) return;
+    const h = store.habits.find(x => x.id === id);
+    if (!h) return;
+
+    const form = document.createElement('div');
+    form.className = 'edit-form';
+    form.innerHTML =
+      '<input class="edit-input" type="text" maxlength="50" value="' + esc(h.name) + '" />' +
+      '<button class="edit-save">Сохранить</button>' +
+      '<button class="edit-cancel">✕</button>';
+    item.appendChild(form);
+
+    const input = form.querySelector('.edit-input');
+    input.focus();
+    input.select();
+
+    function saveEdit() {
+      const val = input.value.trim();
+      if (!val) return;
+      if (val.toLowerCase() !== h.name.toLowerCase() &&
+          store.habits.find(x => x.id !== id && x.name.toLowerCase() === val.toLowerCase())) {
+        alert('Привычка с таким названием уже есть.');
+        return;
+      }
+      h.name = val;
+      persist();
+      renderManage();
+    }
+
+    form.querySelector('.edit-save').addEventListener('click', saveEdit);
+    form.querySelector('.edit-cancel').addEventListener('click', renderManage);
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') saveEdit();
+      if (e.key === 'Escape') renderManage();
+    });
+  }
+
+  document.getElementById('manageList').addEventListener('click', function(e) {
+    const delBtn = e.target.closest('.delete-btn');
+    if (delBtn) {
+      if (!confirm('Удалить привычку? Это действие нельзя отменить.')) return;
+      store.habits = store.habits.filter(h => h.id !== delBtn.dataset.id);
+      persist();
+      renderManage();
+      return;
+    }
+    const editBtn = e.target.closest('.edit-btn');
+    if (editBtn) {
+      showEditForm(editBtn.dataset.id);
+    }
+  });
+
+  // ── ADD HABIT ─────────────────────────────────────────────
+  function addHabit() {
+    const input = document.getElementById('newHabitInput');
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
+    if (store.habits.find(h => h.name.toLowerCase() === name.toLowerCase())) {
+      alert('Привычка с таким названием уже есть.');
+      return;
+    }
+    store.habits.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: name,
+      createdAt: new Date().toISOString(),
+      completions: {}
+    });
+    persist();
+    input.value = '';
+    renderManage();
+  }
+
+  document.getElementById('addHabitBtn').addEventListener('click', addHabit);
+  document.getElementById('newHabitInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addHabit();
+  });
+
+  // ── INIT ──────────────────────────────────────────────────
+  document.getElementById('headerDate').textContent = headerStr();
+  renderToday();
+})();
+</script>
+</body>
+</html>
